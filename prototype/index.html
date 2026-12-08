@@ -232,6 +232,62 @@
   .rc { border-radius: 4px; }
   .stamp { background: var(--brand); color: #000; border-radius: 2px; text-transform: uppercase; letter-spacing: .05em; }
   .modal h3 { font-weight: 800; }
+
+  /* ---------- Compact layout: laptop screens (≤1440 wide or ≤860 tall) ---------- */
+  @media (max-width: 1440px), (max-height: 860px) {
+    body { font-size: 12px; line-height: 1.38; }
+    header { gap: 12px; padding: 4px 12px; border-bottom-width: 3px; }
+    .brand { gap: 8px; padding-right: 12px; }
+    .brand img { height: 26px; }
+    .brand span { font-size: 10.5px; padding: 2px 6px; }
+    .proj b { font-size: 13px; }
+    .proj small { display: none; }
+    .steps { gap: 0; }
+    .step { padding: 4px 5px; gap: 4px; }
+    .step:not(.now) span { display: none; }   /* number only; label on hover (title) */
+    header > .btn { padding: 4px 8px; font-size: 10.5px; }
+
+    main { grid-template-columns: minmax(270px, 22vw) 1fr minmax(290px, 24vw); gap: 8px; padding: 8px; }
+    .col { gap: 8px; }
+    .card { padding: 9px 10px; }
+    .card > h2:first-child { padding-bottom: 5px; margin-bottom: 7px; }
+    h2 { font-size: 10.5px; margin-bottom: 5px; }
+
+    .drop { padding: 10px 8px; }
+    .file { padding: 4px 0; gap: 6px; }
+    .file .ic { width: 22px; height: 26px; font-size: 8px; }
+    .summary { padding: 7px 9px; font-size: 12px; margin-bottom: 7px; }
+    .rc { padding: 7px 9px; margin-bottom: 6px; }
+    .rc-h .code { font-size: 15px; min-width: 28px; }
+    .stack { height: 20px; margin: 6px 0 2px; }
+    .layers { font-size: 11px; } .layers li { padding: 1px 0; }
+    .inst { margin-top: 6px; padding: 6px; }
+    .ins { padding: 3px 6px; font-size: 11px; grid-template-columns: 40px 80px 1fr 12px; }
+    .rc-f { margin-top: 6px; padding-top: 5px; font-size: 11px; }
+    .btn { padding: 5px 8px; font-size: 10.5px; }
+    .btn.big { padding: 8px; font-size: 12px; }
+
+    .vbar { padding: 5px 8px; gap: 6px; }
+    .pages { gap: 3px; padding-right: 7px; }   /* room for the last tab's count badge */
+    .pg { flex-basis: 25px; padding: 2px 0 1px; }
+    .pg b { font-size: 11px; } .pg small { font-size: 8px; letter-spacing: -.02em; }
+    .toggle { gap: 3px; }
+    .zoom .btn { padding: 3px 7px; }
+    .sheet { margin: 8px auto; }
+    .legendbar { padding: 4px 10px; gap: 8px; font-size: 11px; }
+
+    th { padding: 3px; font-size: 10px; }
+    td { padding: 3px; }
+    .basis { font-size: 10.5px; }
+    .tabs { margin-bottom: 5px; }
+
+    .versions { margin-bottom: 5px; }
+    .chat { max-height: 120px; gap: 5px; }
+    .msg { padding: 5px 8px; }
+    .composer { margin-top: 5px; }
+    .composer input { padding: 5px 8px; }
+    .sugg button { padding: 1px 6px; font-size: 10.5px; }
+  }
 </style>
 </head>
 <body>
@@ -433,7 +489,7 @@ const fmt = (n, d = 1) => n.toLocaleString('fr-CA', { minimumFractionDigits: d, 
 const STEPS = ['Files', 'Discovery', 'Approve', 'Calculate', 'Review', 'Takeoff'];
 function drawSteps() {
   $('steps').innerHTML = STEPS.map((s, i) =>
-    `<div class="step ${i < S.stage ? 'done' : i === S.stage ? 'now' : ''}"><i>${i < S.stage ? '✓' : i + 1}</i>${s}</div>`).join('');
+    `<div class="step ${i < S.stage ? 'done' : i === S.stage ? 'now' : ''}" title="${s}"><i>${i < S.stage ? '✓' : i + 1}</i><span>${s}</span></div>`).join('');
 }
 
 // ---------- 1 · Files ----------
