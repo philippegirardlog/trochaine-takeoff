@@ -2,24 +2,30 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Takeoff · 26-088</title>
+<title>Trochaines · Relevé · 26-088</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="https://trochaines.com/wp-content/uploads/2024/07/cropped-favicon-trochaines.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rethink+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
+  /* Trochaines brand: yellow #FBB82F, near-black #212121, text #333, light grey #F4F4F4, Rethink Sans */
   :root {
-    --bg: #f4f5f7; --panel: #ffffff; --ink: #1d2330; --muted: #6b7385; --line: #e3e6ec;
-    --accent: #1f5fd1; --accent-soft: #e8f0ff; --ok: #1f8a4c; --ok-soft: #e6f5ec; --warn: #b46a00; --warn-soft: #fff4e0;
-    --radius: 10px;
+    --brand: #FBB82F; --brand-deep: #e0a01c; --black: #212121;
+    --bg: #f4f4f4; --panel: #ffffff; --ink: #212121; --muted: #6e6e6e; --line: #e6e6e6;
+    --accent: #212121; --accent-soft: #fff4d9; --ok: #1f8a4c; --ok-soft: #e8f5ec; --warn: #9a6200; --warn-soft: #fff4d9;
+    --radius: 4px;
   }
   * { box-sizing: border-box; }
   html, body { height: 100%; margin: 0; }
-  body { font: 13px/1.45 "Segoe UI", system-ui, -apple-system, sans-serif; color: var(--ink); background: var(--bg); display: flex; flex-direction: column; overflow: hidden; }
+  body { font: 13px/1.45 "Rethink Sans", "Segoe UI", system-ui, sans-serif; color: var(--ink); background: var(--bg); display: flex; flex-direction: column; overflow: hidden; }
   button { font: inherit; cursor: pointer; }
   h2 { font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin: 0 0 8px; font-weight: 600; }
 
   /* Top bar */
   header { display: flex; align-items: center; gap: 18px; padding: 10px 18px; background: var(--panel); border-bottom: 1px solid var(--line); }
-  .brand { font-weight: 700; font-size: 15px; letter-spacing: -.01em; }
-  .brand span { color: var(--accent); }
+  .brand { display: flex; align-items: center; gap: 12px; padding-right: 18px; border-right: 1px solid var(--line); }
+  .brand img { height: 38px; display: block; }
+  .brand span { font-weight: 800; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; background: var(--brand); color: #000; padding: 3px 8px; }
   .proj { display: flex; flex-direction: column; min-width: 0; }
   .proj b { font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .proj small { color: var(--muted); }
@@ -30,7 +36,7 @@
   .step.now { color: var(--accent); background: var(--accent-soft); } .step.now i { background: var(--accent); color: #fff; }
 
   /* Layout */
-  main { flex: 1; display: grid; grid-template-columns: 330px 1fr 410px; gap: 12px; padding: 12px; min-height: 0; }
+  main { flex: 1; display: grid; grid-template-columns: 390px 1fr 400px; gap: 12px; padding: 12px; min-height: 0; }
   .col { display: flex; flex-direction: column; gap: 12px; min-height: 0; overflow: auto; }
   .card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px; }
   .card.grow { flex: 1; min-height: 0; display: flex; flex-direction: column; }
@@ -72,6 +78,28 @@
   .notes { margin: 0; padding-left: 16px; color: var(--muted); font-size: 12px; } .notes li { margin: 3px 0; }
   .summary { background: var(--accent-soft); color: #173f8a; border-radius: 8px; padding: 10px 12px; font-size: 13px; margin-bottom: 10px; }
   .summary b { color: #0f2e6b; }
+  /* Reference cards */
+  .rc { border: 1px solid var(--line); border-left: 5px solid var(--c); border-radius: 8px; padding: 10px 12px; margin-bottom: 8px; background: #fff; transition: opacity .15s; }
+  .rc.off { opacity: .5; }
+  .rc-h { display: flex; align-items: center; gap: 8px; }
+  .rc-h .code { font-size: 17px; font-weight: 800; color: var(--c); min-width: 34px; }
+  .rc-h .nm { flex: 1; min-width: 0; } .rc-h .nm b { display: block; font-size: 13px; } .rc-h .nm small { color: var(--muted); font-size: 11px; }
+  .rc-h input { width: 17px; height: 17px; accent-color: var(--accent); }
+  .badge { font-size: 10px; font-weight: 700; padding: 1px 6px; border-radius: 4px; text-transform: uppercase; letter-spacing: .03em; }
+  .badge.ex { background: #f0f1f4; color: #5b6475; } .badge.new { background: #fde8f1; color: #b0125a; }
+  .stack { display: flex; align-items: stretch; height: 26px; margin: 10px 0 2px; gap: 1px; }
+  .stack .side { font-size: 9.5px; font-weight: 700; color: var(--muted); display: grid; place-items: center; width: 26px; flex: none; }
+  .stack .ly { position: relative; min-width: 5px; border-radius: 2px; overflow: hidden; }
+  .rc { overflow: hidden; } .col { overflow-x: hidden; }
+  .stack .ly span { position: absolute; inset: 0; display: grid; place-items: center; font-size: 10px; font-weight: 700; color: rgba(0,0,0,.55); }
+  .layers { list-style: none; margin: 6px 0 0; padding: 0; font-size: 12px; }
+  .layers li { display: grid; grid-template-columns: 16px 12px 1fr auto; gap: 6px; align-items: center; padding: 2px 0; }
+  .layers li .i { color: var(--muted); font-size: 10.5px; text-align: right; }
+  .layers li .sq { width: 11px; height: 11px; border-radius: 2px; }
+  .layers li .t { color: var(--muted); font-variant-numeric: tabular-nums; }
+  .rc-f { display: flex; flex-wrap: wrap; gap: 4px 10px; margin-top: 8px; padding-top: 7px; border-top: 1px dashed var(--line); font-size: 11.5px; color: var(--muted); }
+  .rc-f b { color: var(--ink); font-weight: 600; }
+  .rc-f .found { margin-left: auto; color: var(--ink); font-weight: 700; }
   .approved { background: var(--ok-soft); color: var(--ok); border-radius: 8px; padding: 9px 12px; font-weight: 600; }
 
   /* Viewer */
@@ -145,12 +173,57 @@
   .modal h3 { margin: 0 0 4px; font-size: 18px; }
   .stamp { display: inline-block; padding: 3px 9px; border-radius: 999px; background: var(--ok-soft); color: var(--ok); font-weight: 700; font-size: 11.5px; }
   .hidden { display: none !important; }
+
+  /* ---------- Trochaines brand layer ---------- */
+  header { border-bottom: 4px solid var(--brand); padding: 8px 18px; }
+  .proj b { font-weight: 700; font-size: 15px; }
+  h2 { color: var(--black); font-weight: 800; letter-spacing: .08em; font-size: 11.5px; display: flex; align-items: center; gap: 7px; }
+  h2::before { content: ""; width: 12px; height: 10px; background: var(--brand); clip-path: polygon(0 0, 100% 0, 50% 100%); flex: none; }
+  .card { border-radius: var(--radius); }
+  .card > h2:first-child { padding-bottom: 8px; border-bottom: 1px solid var(--line); margin-bottom: 12px; }
+  /* Steps: inverted yellow triangles, like the site's icons */
+  .step { border-radius: 0; font-weight: 700; text-transform: uppercase; font-size: 11px; letter-spacing: .04em; padding: 6px 8px; border-bottom: 3px solid transparent; }
+  .step i { border-radius: 0; width: 20px; height: 17px; clip-path: polygon(0 0, 100% 0, 50% 100%); padding-bottom: 4px; font-size: 10px; font-weight: 800; }
+  .step.done { color: var(--black); } .step.done i { background: var(--black); color: var(--brand); }
+  .step.now { background: transparent; color: var(--black); border-bottom-color: var(--brand); } .step.now i { background: var(--brand); color: #000; }
+  /* Buttons: yellow, black uppercase text */
+  .btn { border-radius: 3px; text-transform: uppercase; letter-spacing: .04em; font-size: 11.5px; font-weight: 700; }
+  .btn.primary { background: var(--brand); border-color: var(--brand); color: #000; }
+  .btn.primary:hover:not(:disabled) { background: var(--brand-deep); border-color: var(--brand-deep); }
+  .btn.ok { background: var(--black); border-color: var(--black); color: var(--brand); }
+  .btn.big { font-size: 13px; padding: 12px; }
+  input[type=checkbox] { accent-color: var(--black); }
+  .drop { border-radius: 4px; border-color: #d6d6d6; }
+  .drop.over { border-color: var(--brand); background: var(--accent-soft); color: #000; }
+  .summary { background: var(--accent-soft); color: #333; border-left: 4px solid var(--brand); border-radius: 3px; }
+  .summary b { color: #000; }
+  .log div::before { color: var(--brand-deep); }
+  .approved { border-radius: 3px; }
+  .pg { border-radius: 3px; } .pg.cur { border-color: var(--black); box-shadow: inset 0 -3px 0 var(--brand); }
+  .pg .cnt { background: var(--brand); color: #000; }
+  .stage { background: #2b2b2b; }
+  .tabs button { border-radius: 3px; text-transform: uppercase; font-size: 11px; letter-spacing: .04em; }
+  .tabs button.on { background: var(--black); color: var(--brand); }
+  .ver { border-radius: 3px; } .ver.cur { background: var(--brand); border-color: var(--brand); color: #000; }
+  .msg { border-radius: 4px; }
+  .msg.me { background: var(--black); }
+  .msg.ai b { color: #000; background: linear-gradient(transparent 60%, #fde3a6 60%); }
+  .composer input, .sp input { border-radius: 3px; }
+  .composer input:focus, .sp input:focus { outline: 2px solid var(--brand); border-color: var(--brand); }
+  .sugg button { border-radius: 3px; } .sugg button:hover { color: #000; border-color: var(--brand); background: var(--accent-soft); }
+  .div07 div { border-radius: 3px; border-left: 3px solid var(--brand); }
+  .div07 .tie { color: #000; font-weight: 600; }
+  .file .ic { background: var(--black); color: var(--brand); border-radius: 2px; }
+  .src { border-radius: 2px; background: var(--accent-soft); color: #000; }
+  .rc { border-radius: 4px; }
+  .stamp { background: var(--brand); color: #000; border-radius: 2px; text-transform: uppercase; letter-spacing: .05em; }
+  .modal h3 { font-weight: 800; }
 </style>
 </head>
 <body>
 
 <header>
-  <div class="brand">Trochaine <span>Takeoff</span></div>
+  <div class="brand"><img src="https://trochaines.com/wp-content/uploads/2024/07/Logo-trochaines.png" alt="Trochaines"><span>Relevé</span></div>
   <div class="proj">
     <b>26-088 · École Paul-Gérin-Lajoie-D'Outremont</b>
     <small>Réfection chambre froide et réparation des fissures · CSSMB 027-240737</small>
@@ -174,28 +247,26 @@
       <div id="filesList" class="hidden"></div>
     </div>
 
-    <div class="card" id="discoCard">
-      <h2>2 · What Claude found</h2>
+    <div class="card" id="refsCard">
+      <h2>2 · References <span style="text-transform:none;letter-spacing:0;font-weight:400">· legend p.2, sheet A051</span></h2>
       <div id="discoWait" class="placeholder">Waiting for files.</div>
       <div id="discoLog" class="log hidden"></div>
       <div id="disco" class="hidden">
         <div class="summary" id="discoSummary"></div>
-        <h2 style="margin-top:4px">References · legend (p.2, A051)</h2>
         <div id="refs"></div>
-        <h2 style="margin-top:14px">Devis · Division 07</h2>
-        <div class="div07" id="div07"></div>
-        <h2 style="margin-top:14px">Notes</h2>
-        <ul class="notes" id="notes"></ul>
+        <div id="approveBox" style="margin-top:4px">
+          <button class="btn primary big" id="approveBtn" disabled>3 · Approve &amp; calculate</button>
+          <p style="margin:6px 0 0;color:var(--muted);font-size:11.5px;text-align:center">Untick what you don't want. Nothing is measured until someone approves.</p>
+        </div>
+        <div id="approvedBox" class="approved hidden"></div>
       </div>
     </div>
 
-    <div class="card" id="approveCard">
-      <h2>3 · Approve</h2>
-      <div id="approveBox">
-        <p style="margin:0 0 10px;color:var(--muted)">Pick the references to calculate. Nothing is measured until someone approves.</p>
-        <button class="btn primary big" id="approveBtn" disabled>Approve &amp; calculate</button>
-      </div>
-      <div id="approvedBox" class="approved hidden"></div>
+    <div class="card hidden" id="devisCard">
+      <h2>Devis · Division 07</h2>
+      <div class="div07" id="div07"></div>
+      <h2 style="margin-top:14px">Notes from reading the plans</h2>
+      <ul class="notes" id="notes"></ul>
     </div>
   </section>
 
@@ -250,13 +321,39 @@ pdfjs.GlobalWorkerOptions.workerSrc = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4
 const PLANS = '/projects/26-088-paul-gerin-lajoie/input/26-088_PLANS_Archi.pdf';
 
 // ---------- Project data (from projects/26-088-paul-gerin-lajoie/project.yaml) ----------
-const REFS = {
-  F2:  { color: '#33BF33', name: 'Fondation typ. 2', desc: 'Béton 305 mm + couche imperméable' },
-  F3:  { color: '#0099A6', name: 'Fondation typ. 3', desc: 'Béton 305 mm + vide d\'air 25 mm' },
-  C1:  { color: '#FF8C00', name: 'Mur C1', desc: 'Plâtre + blocs de terracotta' },
-  C1a: { color: '#8C40D9', name: 'Mur C1a', desc: 'Variante de C1' },
-  C2:  { color: '#E61A73', name: 'Cloison coupe-feu 1 h', desc: 'UL U419' },
+// Material swatches for the composition strip
+const MAT = {
+  imper:  { c: '#1b2a4a', n: 'Couche imperméable' },
+  beton:  { c: '#b9bec7', n: 'Mur de béton' },
+  air:    { c: 'repeating-linear-gradient(45deg,#fff 0 3px,#dfe3ea 3px 5px)', n: 'Vide d\'air' },
+  terra:  { c: '#d07a4f', n: 'Blocs de terracotta' },
+  platre: { c: '#efe4cc', n: 'Plâtre' },
+  brique: { c: '#a8432f', n: 'Briques vernissées' },
+  gypse:  { c: '#e7e9ee', n: 'Gypse 16 mm type X, joints scellés (scellant ignifuge)' },
+  stud:   { c: 'repeating-linear-gradient(90deg,#9fb0c4 0 2px,#f4d77a 2px 9px)', n: 'Montants métalliques 92 mm @ 400 c/c + isolant en matelas 89 mm (devis 09 21 16)' },
 };
+// Compositions as written on the legend sheet A051, exterior → interior
+const REFS = {
+  F2:  { color: '#33BF33', name: 'Fondation typ. 2', kind: 'ex', sides: ['EXT', 'INT'],
+         layers: [['imper', null], ['beton', 305], ['air', 25], ['terra', 100], ['platre', 25]],
+         rating: 'RSI S/O', devis: '07 13 52 · 07 92 00' },
+  F3:  { color: '#0099A6', name: 'Fondation typ. 3', kind: 'ex', sides: ['EXT', 'INT'],
+         layers: [['imper', null], ['beton', 305], ['air', 25], ['terra', 100], ['air', 25], ['brique', 100]],
+         rating: 'RSI S/O', devis: '07 13 52 · 07 92 00' },
+  C1:  { color: '#FF8C00', name: 'Cloison typ. — plâtre / terracotta', kind: 'ex', sides: ['', ''],
+         layers: [['platre', '15–25'], ['terra', 'var.'], ['platre', '15–25']],
+         rating: 'ULC · RF · ITS S/O', devis: '07 92 00' },
+  C1a: { color: '#8C40D9', name: 'Mur — terracotta + briques vernissées', kind: 'ex', sides: ['', ''],
+         layers: [['platre', '15–25'], ['terra', 150], ['air', 25], ['brique', 100]],
+         rating: 'ULC · RF · ITS S/O', devis: '07 92 00' },
+  C2:  { color: '#E61A73', name: 'Cloison coupe-feu DRF 60 min', kind: 'new', sides: ['', ''],
+         layers: [['gypse', 16], ['stud', 92], ['gypse', 16]],
+         rating: 'UL U419 · RF 1 h · ITS 44', devis: '07 84 00 · 07 92 00 · 09 21 16' },
+};
+const num = t => typeof t === 'number' ? t : t === null ? 0 : t === 'var.' ? 100 : parseFloat(String(t).split('–').pop());
+const thick = r => REFS[r].layers.reduce((s, [, t]) => s + num(t), 0);
+const shortDesc = k => REFS[k].layers.map(([m, t]) => MAT[m].n.split(' ')[0].replace(/,$/, '') + (t ? ' ' + t : '')).join(' / ');
+for (const k in REFS) REFS[k].desc = shortDesc(k);
 const SHEETS = ['A000','A051','A101','A102','A501','A502','A503','A504','A505','A506','A510','A511','A520','A521','A600'];
 const DIV07 = [
   { code: '07 13 52', title: 'Revêtements d\'étanchéité à membrane de bitume modifié', pages: 'p. 73–80', tie: 'F2, F3 (membrane)' },
@@ -364,6 +461,7 @@ async function runDiscovery() {
   await sleep(300);
   log.classList.add('hidden');
   $('disco').classList.remove('hidden');
+  $('devisCard').classList.remove('hidden');
   drawDiscovery();
   S.stage = 2; drawSteps();
   $('approveBtn').disabled = false;
@@ -377,13 +475,28 @@ function drawDiscovery() {
   $('discoSummary').innerHTML = `I'll process <b>${S.selected.size} references</b> across <b>${pages.length} pages</b> (${pages.map(p => 'p.' + p).join(', ')}). <b>${measured.length}</b> walls to measure, <b>${SEEN.length - measured.length}</b> logged only.`;
   $('refs').innerHTML = Object.entries(REFS).map(([k, r]) => {
     const s = seenFor(k);
+    const meas = s.filter(x => !x.skip && !x.dup).length;
     const pg = [...new Set(s.map(x => x.page))].map(p => 'p.' + p).join(' ');
     const locked = S.stage > 2;
-    return `<label class="ref ${S.selected.has(k) ? '' : 'off'}">
-      <input type="checkbox" data-ref="${k}" ${S.selected.has(k) ? 'checked' : ''} ${locked ? 'disabled' : ''}>
-      <span class="sw" style="background:${r.color}"></span>
-      <span><b>${k}</b> · ${r.name}<small>${r.desc} · ${pg}</small></span>
-      <span class="n">${s.length}<small> found</small></span></label>`;
+    const total = thick(k);
+    const stack = r.layers.map(([m, t]) => {
+      const w = Math.max(num(t) / total * 100, 2.5);
+      return `<div class="ly" style="flex:${w} 1 0;background:${MAT[m].c}" title="${MAT[m].n}${t ? ' · ' + t + ' mm' : ''}">${w > 14 ? `<span>${t}</span>` : ''}</div>`;
+    }).join('');
+    const layers = r.layers.map(([m, t], i) =>
+      `<li><span class="i">${i + 1}</span><span class="sq" style="background:${MAT[m].c}"></span><span>${MAT[m].n}</span><span class="t">${t === null ? '—' : t + ' mm'}</span></li>`).join('');
+    return `<div class="rc ${S.selected.has(k) ? '' : 'off'}" style="--c:${r.color}">
+      <label class="rc-h">
+        <span class="code">${k}</span>
+        <span class="nm"><b>${r.name}</b><small>${r.kind === 'ex' ? 'Existing, assumed composition' : 'New construction'}</small></span>
+        <span class="badge ${r.kind}">${r.kind === 'ex' ? 'Existing' : 'New'}</span>
+        <input type="checkbox" data-ref="${k}" ${S.selected.has(k) ? 'checked' : ''} ${locked ? 'disabled' : ''}>
+      </label>
+      <div class="stack"><span class="side">${r.sides[0]}</span>${stack}<span class="side">${r.sides[1]}</span></div>
+      <ul class="layers">${layers}</ul>
+      <div class="rc-f"><span>Thickness <b>${r.layers.some(([, t]) => t === 'var.') ? 'variable' : '≈ ' + Math.round(total) + ' mm'}</b></span><span>${r.rating}</span><span>Devis <b>${r.devis}</b></span>
+        <span class="found">${meas} to measure${s.length > meas ? ` · ${s.length - meas} logged` : ''} · ${pg}</span></div>
+    </div>`;
   }).join('');
   $('refs').querySelectorAll('input').forEach(cb => cb.addEventListener('change', () => {
     cb.checked ? S.selected.add(cb.dataset.ref) : S.selected.delete(cb.dataset.ref);
@@ -399,7 +512,7 @@ $('approveBtn').addEventListener('click', async () => {
   S.stage = 3; drawSteps(); drawDiscovery();
   $('approveBox').classList.add('hidden');
   const ab = $('approvedBox'); ab.classList.remove('hidden');
-  ab.textContent = `✓ Approved by Phil · ${[...S.selected].join(', ')} · ${new Date().toLocaleTimeString('fr-CA', { hour: '2-digit', minute: '2-digit' })}`;
+  ab.textContent = `✓ Approved by the estimator · ${[...S.selected].join(', ')} · ${new Date().toLocaleTimeString('fr-CA', { hour: '2-digit', minute: '2-digit' })}`;
   $('resWait').classList.add('hidden'); $('calcBox').classList.remove('hidden');
   const log = $('calcLog'); log.innerHTML = '';
   const todo = FINDINGS.filter(f => S.selected.has(f.ref));
@@ -541,7 +654,7 @@ $('lockBtn').addEventListener('click', () => {
   $('modalBody').innerHTML = `
     <span class="stamp">Locked · v${cur().n}</span>
     <h3 style="margin-top:10px">Takeoff · 26-088 École Paul-Gérin-Lajoie</h3>
-    <p style="color:var(--muted);margin:0 0 14px">Approved by Phil · ${new Date().toLocaleDateString('fr-CA')} · ${S.versions.length} version(s), ${rows.length} walls</p>
+    <p style="color:var(--muted);margin:0 0 14px">Approved by the estimator · ${new Date().toLocaleDateString('fr-CA')} · ${S.versions.length} version(s), ${rows.length} walls</p>
     <table>
       <tr><th>Ref</th><th>Assembly</th><th>m²</th><th>ft²</th><th>Devis</th></tr>
       ${byRef.map(([k, r]) => `<tr><td>${chip(k)}</td><td style="text-align:left">${REFS[k].name}<span class="basis">${REFS[k].desc}</span></td><td><b>${fmt(total(r))}</b></td><td>${fmt(total(r) * FT2, 0)}</td><td><span class="basis">${k.startsWith('F') ? '07 13 52, 07 92 00' : k === 'C2' ? '07 84 00, 07 92 00' : '07 92 00'}</span></td></tr>`).join('')}
