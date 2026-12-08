@@ -333,9 +333,12 @@ async function loadFiles(src) {
   $('filesEmpty').classList.add('hidden');
   const list = $('filesList'); list.classList.remove('hidden');
   list.innerHTML = [
-    ['26-088_PLANS_Archi.pdf', '15 pages · 47.8 MB · plans'],
-    ['26-088_DEVIS_Archi.pdf', '147 pages · 8.3 MB · devis'],
-  ].map(([n, m]) => `<div class="file"><div class="ic">PDF</div><div><b>${n}</b><small>${m}</small></div><span class="src">${src}</span></div>`).join('');
+    ['26-088_PLANS_Archi.pdf', '15 pages · 47.8 MB', 'Plans', 'Read & measured'],
+    ['26-088_DEVIS_Archi.pdf', '147 pages · 8.3 MB', 'Devis', 'Division 07 read'],
+    ['26-406 – École Paul Gérin-Lajoie D\'Outremont_takeoff.pdf', '15 pages · 38.1 MB', 'Client takeoff', 'Comparison only'],
+    ['26-406 – École Paul Gérin-Lajoie D\'Outremont_Relevé des quantités.pdf', '2 pages · 263 KB', 'Client survey', 'Comparison only'],
+  ].map(([n, m, role, use]) => `<div class="file"><div class="ic">PDF</div><div><b title="${n}">${n}</b><small>${role} · ${m} · ${use}</small></div><span class="src">${src}</span></div>`).join('') +
+  `<div style="color:var(--muted);font-size:11.5px;padding-top:6px">4 files · 94.4 MB · stored in the project, never in git</div>`;
   S.stage = 1; drawSteps();
   openPlans();
   runDiscovery();
@@ -352,6 +355,7 @@ async function runDiscovery() {
     'Scanning 15 plan pages for square tags…',
     'Looking for untagged foundation walls (note C6 + membrane line)…',
     'Separating plan views from sections and details…',
+    'Client survey 26-406 found → kept for comparison, not used to measure',
   ];
   for (const l of lines) {
     const d = document.createElement('div'); d.textContent = l; log.appendChild(d);
