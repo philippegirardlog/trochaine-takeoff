@@ -97,6 +97,20 @@
   .layers li .i { color: var(--muted); font-size: 10.5px; text-align: right; }
   .layers li .sq { width: 11px; height: 11px; border-radius: 2px; }
   .layers li .t { color: var(--muted); font-variant-numeric: tabular-nums; }
+  .inst { margin-top: 10px; background: #fafafa; border: 1px solid var(--line); border-radius: 4px; padding: 8px; }
+  .inst-h { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; font-size: 10.5px; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; }
+  .inst-h .btn { padding: 4px 8px; font-size: 10.5px; background: #fff; }
+  .inst-h .btn:hover, .inst-h .btn.on { background: var(--c); border-color: var(--c); color: #fff; }
+  .ins { display: grid; grid-template-columns: 46px 88px 1fr 14px; align-items: center; gap: 6px; width: 100%; text-align: left; border: 1px solid transparent; background: #fff; border-radius: 3px; padding: 5px 7px; margin-top: 3px; font-size: 12px; }
+  .ins b { color: var(--c); font-weight: 800; }
+  .ins small { color: var(--muted); font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ins i { font-style: normal; color: var(--muted); }
+  .ins:hover { border-color: var(--c); }
+  .ins.on { border-color: var(--c); background: color-mix(in srgb, var(--c) 12%, #fff); }
+  .ins.log b, .ins.log span { opacity: .6; }
+  .ins.inf small { color: var(--warn); }
+  .ping { transform-box: fill-box; transform-origin: center; animation: ping 1.2s ease-out 3; }
+  @keyframes ping { from { transform: scale(1); opacity: .9; } to { transform: scale(2.2); opacity: 0; } }
   .rc-f { display: flex; flex-wrap: wrap; gap: 4px 10px; margin-top: 8px; padding-top: 7px; border-top: 1px dashed var(--line); font-size: 11.5px; color: var(--muted); }
   .rc-f b { color: var(--ink); font-weight: 600; }
   .rc-f .found { margin-left: auto; color: var(--ink); font-weight: 700; }
@@ -376,6 +390,9 @@ const SEEN = [
   { page: 14, ref: 'C1a', x: 1328, y: 911 },
   { page: 15, ref: 'C2', x: 492, y: 698, skip: 'detail view only' },
 ];
+// Number each instance per reference: F2-1, F2-2…
+{ const n = {}; for (const s of SEEN) { n[s.ref] = (n[s.ref] || 0) + 1; s.id = `${s.ref}-${n[s.ref]}`; } }
+const seenStatus = s => s.skip ? ['log', `Logged · ${s.skip}`] : s.dup ? ['log', `Counted once · ${s.dup}`] : s.how ? ['inf', 'Inferred · no tag, note C6 + membrane'] : ['tag', 'Tag · plan view'];
 const NOTES = [
   'Pages 6, 12, 13: foundation walls with no tag (note C6 + membrane line) → treated as <b>F3</b>, marked "inferred".',
   'Page 14: a C1 tag and a C1a tag point at the same wall → counted once, as <b>C1a</b>.',
@@ -405,6 +422,8 @@ const S = {
   page: 14, zoom: null,
   versions: [],        // each: { n, note, rows: [{...finding, L, h, x:false}] }
   cur: -1, tab: 'page', pulse: null,
+  focus: null,         // reference shown alone on the plan
+  hit: null,           // instance id being pointed at (F2-1)
 };
 const $ = id => document.getElementById(id);
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -494,6 +513,11 @@ function drawDiscovery() {
       </label>
       <div class="stack"><span class="side">${r.sides[0]}</span>${stack}<span class="side">${r.sides[1]}</span></div>
       <ul class="layers">${layers}</ul>
+      <div class="inst">
+        <div class="inst-h"><span>Found on the plans</span><button class="btn showref ${S.focus === k ? 'on' : ''}" data-ref="${k}">${S.focus === k ? '✓ Showing only ' + k : 'Show ' + k + ' on plan'}</button></div>
+        ${s.map(x => { const [cls, txt] = seenStatus(x); return `<button class="ins ${cls} ${S.hit === x.id ? 'on' : ''}" data-id="${x.id}">
+          <b>${x.id}</b><span>p.${x.page} · ${SHEETS[x.page - 1]}</span><small>${txt}</small><i>→</i></button>`; }).join('')}
+      </div>
       <div class="rc-f"><span>Thickness <b>${r.layers.some(([, t]) => t === 'var.') ? 'variable' : '≈ ' + Math.round(total) + ' mm'}</b></span><span>${r.rating}</span><span>Devis <b>${r.devis}</b></span>
         <span class="found">${meas} to measure${s.length > meas ? ` · ${s.length - meas} logged` : ''} · ${pg}</span></div>
     </div>`;
@@ -502,6 +526,12 @@ function drawDiscovery() {
     cb.checked ? S.selected.add(cb.dataset.ref) : S.selected.delete(cb.dataset.ref);
     $('approveBtn').disabled = S.selected.size === 0;
     drawDiscovery(); drawPages(); renderOverlay();
+  }));
+  $('refs').querySelectorAll('.ins').forEach(b => b.addEventListener('click', () => goTo(SEEN.find(s => s.id === b.dataset.id))));
+  $('refs').querySelectorAll('.showref').forEach(b => b.addEventListener('click', () => {
+    const k = b.dataset.ref;
+    if (S.focus === k) { S.focus = null; S.hit = null; S.zoom = null; drawDiscovery(); drawPages(); renderPage(); return; }
+    S.focus = k; goTo(SEEN.find(s => s.ref === k && !s.skip && !s.dup) || SEEN.find(s => s.ref === k), true);
   }));
   $('div07').innerHTML = DIV07.map(d => `<div><b>${d.code}</b> · ${d.title}<small>${d.pages}</small><span class="tie">→ ${d.tie}</span></div>`).join('');
   $('notes').innerHTML = NOTES.map(n => `<li>${n}</li>`).join('');
@@ -677,9 +707,25 @@ async function openPlans() {
   drawPages(); renderPage();
 }
 function pageInfo(p) {
-  const findings = S.cur >= 0 ? cur().rows.filter(r => r.page === p && !r.x) : [];
-  const seen = SEEN.filter(s => s.page === p && S.selected.has(s.ref));
+  const findings = S.cur >= 0 ? cur().rows.filter(r => r.page === p && !r.x && (!S.focus || r.ref === S.focus)) : [];
+  const seen = SEEN.filter(s => s.page === p && S.selected.has(s.ref) && (!S.focus || s.ref === S.focus));
   return { findings, seen };
+}
+// Jump to an instance: open its page, zoom in and centre on it, pulse the circle
+async function goTo(s, keepFocus) {
+  if (!s) return;
+  if (!keepFocus && S.focus && S.focus !== s.ref) S.focus = null;
+  S.hit = s.id; S.page = s.page; S.pulse = null;
+  S.zoom = currentFit() * 2.6;
+  S.center = { x: s.x, y: s.y };
+  drawDiscovery(); drawPages();
+  renderPage();
+}
+function applyCenter() {
+  if (!S.center) return;
+  const st = $('stage'), sheet = st.querySelector('.sheet'), z = S.zoom ?? currentFit();
+  st.scrollLeft = sheet.offsetLeft + S.center.x * z - st.clientWidth / 2;
+  st.scrollTop = sheet.offsetTop + S.center.y * z - st.clientHeight / 2;
 }
 function drawPages() {
   if (S.stage < 1) return;
@@ -694,7 +740,7 @@ function drawPages() {
   $('pages').querySelectorAll('.pg').forEach(b => b.addEventListener('click', () => { S.page = +b.dataset.p; S.pulse = null; drawPages(); renderPage(); }));
   $('legendbar').innerHTML = Object.entries(REFS).filter(([k]) => S.selected.has(k))
     .map(([k, r]) => `<span><i style="background:${r.color}"></i>${k}</span>`).join('') +
-    `<span style="color:var(--muted);font-weight:400;margin-left:auto">${S.cur >= 0 ? 'Masks: measured walls' : 'Circles: references found'}</span>`;
+    `<span style="color:var(--muted);font-weight:400;margin-left:auto">${S.focus ? `Showing <b style="color:#000">${S.focus}</b> only · ` : ''}Solid circle = tag · double ring = inferred · dashed = logged only${S.cur >= 0 ? ' · thick line = measured wall' : ''}</span>`;
 }
 async function renderPage() {
   if (!doc) return;
@@ -714,7 +760,8 @@ async function renderPage() {
   canvas.style.width = sheet.style.width; canvas.style.height = sheet.style.height;
   renderTask = page.render({ canvasContext: canvas.getContext('2d'), viewport: vp });
   renderOverlay(base);
-  try { await renderTask.promise; sheet.querySelector('.loading').classList.add('hidden'); } catch (e) { /* cancelled */ }
+  applyCenter();
+  try { await renderTask.promise; sheet.querySelector('.loading').classList.add('hidden'); applyCenter(); S.center = null; } catch (e) { /* cancelled */ }
 }
 function renderOverlay(base) {
   const svg = document.querySelector('.sheet svg'); if (!svg) return;
@@ -726,17 +773,30 @@ function renderOverlay(base) {
     for (const f of findings) {
       const pts = f.poly.map(p => p.join(',')).join(' ');
       h += `<polyline class="mask ${S.pulse === f.id ? 'pulse' : ''}" points="${pts}" stroke="${REFS[f.ref].color}" stroke-width="26" opacity=".55"/>`;
-      const [x, y] = f.poly[Math.floor(f.poly.length / 2)];
-      h += `<g transform="translate(${x},${y - 30})"><rect x="-34" y="-17" width="${f.ref.length * 17 + 30}" height="30" rx="6" fill="${REFS[f.ref].color}"/><text x="-26" y="5" font-size="20" font-weight="700" fill="#fff" font-family="Segoe UI, sans-serif">${f.ref} · ${fmt(f.L * f.h)} m²</text></g>`;
+      // label at the middle of the longest segment, away from the instance circles
+      let best = 0, x = f.poly[0][0], y = f.poly[0][1];
+      f.poly.slice(1).forEach((q, i) => { const p = f.poly[i], d = Math.hypot(q[0] - p[0], q[1] - p[1]); if (d > best) { best = d; x = (p[0] + q[0]) / 2; y = (p[1] + q[1]) / 2; } });
+      h += `<g transform="translate(${x - 40},${y + 52})"><rect x="-34" y="-19" width="${(f.ref + ' · ' + fmt(f.L * f.h) + ' m²').length * 12.5 + 18}" height="34" rx="3" fill="${REFS[f.ref].color}" stroke="#fff" stroke-width="3"/><text x="-25" y="6" font-size="21" font-weight="800" fill="#fff" font-family="Rethink Sans, Segoe UI, sans-serif">${f.ref} · ${fmt(f.L * f.h)} m²</text></g>`;
     }
-  } else if (S.stage >= 2) {
+  }
+  // Instance circles: always shown, big, labelled (F2-1). Dashed = logged only, double ring = inferred.
+  if (S.stage >= 2) {
     for (const s of seen) {
-      const c = REFS[s.ref].color;
-      h += `<circle class="tagmark" cx="${s.x}" cy="${s.y}" r="${s.how ? 46 : 30}" stroke="${c}" ${s.skip || s.dup ? 'stroke-dasharray="8 6"' : ''}/>`;
-      if (s.how) h += `<text x="${s.x + 52}" y="${s.y + 6}" font-size="20" font-weight="700" fill="${c}" font-family="Segoe UI, sans-serif">${s.ref}?</text>`;
+      const c = REFS[s.ref].color, r = 62, logged = s.skip || s.dup, on = S.hit === s.id;
+      const dash = logged ? 'stroke-dasharray="16 10"' : '';
+      if (on) h += `<circle cx="${s.x}" cy="${s.y}" r="${r}" fill="none" stroke="${c}" stroke-width="8" class="ping"/>`;
+      h += `<g class="inst-mark" data-id="${s.id}" style="cursor:pointer">
+        <circle cx="${s.x}" cy="${s.y}" r="${r}" fill="${c}" fill-opacity="${on ? .22 : .1}" stroke="#fff" stroke-width="${on ? 20 : 16}"/>
+        <circle cx="${s.x}" cy="${s.y}" r="${r}" fill="none" stroke="${c}" stroke-width="${on ? 12 : 9}" ${dash}/>
+        ${s.how ? `<circle cx="${s.x}" cy="${s.y}" r="${r + 16}" fill="none" stroke="${c}" stroke-width="4" stroke-dasharray="6 6"/>` : ''}
+        <g transform="translate(${s.x + r * .72},${s.y - r * .72 - 10})">
+          <rect x="0" y="-26" width="${s.id.length * 17 + 22}" height="38" rx="4" fill="${c}" stroke="#fff" stroke-width="4"/>
+          <text x="11" y="1" font-size="26" font-weight="800" fill="#fff" font-family="Rethink Sans, Segoe UI, sans-serif">${s.id}</text>
+        </g></g>`;
     }
   }
   svg.innerHTML = h;
+  svg.querySelectorAll('.inst-mark').forEach(g => g.addEventListener('click', () => goTo(SEEN.find(s => s.id === g.dataset.id), true)));
 }
 $('showMasks').addEventListener('change', () => renderOverlay());
 $('zIn').addEventListener('click', () => { S.zoom = (S.zoom ?? currentFit()) * 1.35; renderPage(); });
