@@ -1,0 +1,20 @@
+# Client documents never go in git
+projects/*/input/*
+!projects/*/input/.gitkeep
+projects/*/output/*
+!projects/*/output/.gitkeep
+*.pdf
+
+# Python
+__pycache__/
+*.egg-info/
+.venv/
+.pytest_cache/
+
+# OS / editor / local settings
+Thumbs.db
+desktop.ini
+.DS_Store
+.vscode/
+.idea/
+.claude/settings.local.json

@@ -1,0 +1,123 @@
+# École Paul-Gérin-Lajoie-D'Outremont – Réfection chambre froide et réparation des fissures
+# CSSMB 027-240737 (AO 26-088) | Labbé 08526 | client takeoff ref 26-406
+plans_pdf: 26-088_PLANS_Archi.pdf        # put the client PDF in input/ (git-ignored)
+output_pdf: 26-088_PLANS_Archi_masques.pdf
+default_scale: 50                         # plan views are 1:50; checked against ±4950 and ±13650
+
+# References defined on the legend sheet (page 2, A051)
+references: [F2, F3, C1, C1a, C2]
+
+# Square tags located on plan views (PDF points). Circled on the output.
+tags:
+  - {page: 6,  ref: C1,  x: 1521, y: 727}
+  - {page: 6,  ref: C2,  x: 1304, y: 1013}
+  - {page: 9,  ref: C2,  x: 1882, y: 653}    # section view only
+  - {page: 14, ref: F2,  x: 1156, y: 989}
+  - {page: 14, ref: F2,  x: 1389, y: 1136}
+  - {page: 14, ref: F3,  x: 1355, y: 1136}
+  - {page: 14, ref: C1,  x: 1347, y: 691}
+  - {page: 14, ref: C1,  x: 1375, y: 911}    # points at same wall as C1a -> counted once as C1a
+  - {page: 14, ref: C1a, x: 1328, y: 911}
+  - {page: 15, ref: C2,  x: 492,  y: 698}    # detail view only
+
+# One entry per measured (or deliberately not measured) finding.
+# length_m overrides the polyline length when a plan dimension exists (dimensions win over scaling).
+findings:
+  - {page: 2, sheet: A051, ref: "F2, F3, C1, C1a, C2", found_by: "Legend (definitions only)", measured: false}
+
+  - page: 6
+    sheet: A502
+    ref: F3
+    found_by: "Inferred: note C6 + navy membrane line, no tag"
+    polyline: [[1144,1097],[1144,1235],[1505,1235],[1505,1479],[1941,1479],[1941,1267]]
+    height_m: 2.44
+    length_basis: Measured on membrane line (1:50)
+    height_basis: 8 ft, as client survey
+    client_ft2: 641.6
+
+  - page: 6
+    sheet: A502
+    ref: C1
+    found_by: Tag
+    polyline: [[1482,758],[1620,758]]
+    height_m: 2.23
+    length_basis: Scaled (1:50)
+    height_basis: Room HSP 2230 (034-2b)
+
+  - page: 6
+    sheet: A502
+    ref: C2
+    found_by: Tag
+    polyline: [[1208,1078],[1208,1036],[1280,1036],[1280,1078]]
+    length_m: 2.50
+    height_m: 2.99
+    length_basis: Plan dims 615 + 1270 + 615 (shaft enclosure only; rest of red line is existing wall)
+    height_basis: Room HSP 2990 (034c)
+
+  - {page: 9, sheet: A505, ref: C2, found_by: "Tag in section only", measured: false,
+     length_basis: "Not measured (avoids double count)"}
+
+  - page: 12
+    sheet: A511
+    ref: F3
+    found_by: "Inferred: note C6 + navy membrane line, no tag"
+    polyline: [[1155,753],[1169,753],[1169,920],[1243,920],[1243,1254],[1228,1254]]
+    height_m: 3.80
+    length_basis: Measured on membrane line (1:50)
+    height_basis: Section 2/A511 (membrane height)
+    client_ft2: 539.48
+
+  - page: 13
+    sheet: A520
+    ref: F3
+    found_by: "Inferred: note C6 + navy membrane line, no tag"
+    polyline: [[881.6,1360.9],[1323.4,1397.1]]
+    height_m: 2.33
+    length_basis: Measured on membrane line (plan dim ±8000)
+    height_basis: Section 8/A520 (±2330)
+    client_ft2: 218.24
+
+  - page: 14
+    sheet: A521
+    ref: F2
+    found_by: Tag
+    polyline: [[1108,648],[1108,1192],[1894,1192]]
+    length_m: 23.21
+    height_m: 2.44
+    length_basis: West wall 9.56 (scaled) + plan dim ±13650
+    height_basis: 8 ft, as client survey
+    client_ft2: 623.39
+
+  - page: 14
+    sheet: A521
+    ref: F3
+    found_by: Tag
+    polyline: [[1119,1180],[1894,1180]]
+    length_m: 13.65
+    height_m: 2.44
+    length_basis: Plan dim ±13650
+    height_basis: 8 ft, as client survey
+    client_ft2: 366.05
+
+  - page: 14
+    sheet: A521
+    ref: C1
+    found_by: Tag
+    polyline: [[1119,729],[1400,729]]
+    length_m: 4.95
+    height_m: 2.50
+    length_basis: Plan dim ±4950
+    height_basis: HSP ±2500 (finish table)
+
+  - page: 14
+    sheet: A521
+    ref: C1a
+    found_by: "Tag (a C1 tag also points at this wall; counted once)"
+    polyline: [[1119,866],[1400,866]]
+    length_m: 4.95
+    height_m: 2.50
+    length_basis: Plan dim ±4950
+    height_basis: HSP ±2500 (finish table)
+
+  - {page: 15, sheet: A600, ref: C2, found_by: "Tag in detail only", measured: false,
+     length_basis: "Not measured (avoids double count)"}

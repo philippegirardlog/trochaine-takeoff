@@ -1,0 +1,9 @@
+# Normalise line endings: LF in the repo, native on checkout
+* text=auto
+
+# Binary files
+*.pdf  binary
+*.png  binary
+*.jpg  binary
+*.xlsx binary
+*.docx binary

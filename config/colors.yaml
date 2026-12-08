@@ -1,0 +1,6 @@
+# Mask colour per reference. Drawn at ~45% opacity on the plans.
+F2:  {name: Green,  hex: "#33BF33"}
+F3:  {name: Teal,   hex: "#0099A6"}
+C1:  {name: Orange, hex: "#FF8C00"}
+C1a: {name: Purple, hex: "#8C40D9"}
+C2:  {name: Pink,   hex: "#E61A73"}
