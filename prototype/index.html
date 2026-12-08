@@ -1,0 +1,634 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Takeoff · 26-088</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root {
+    --bg: #f4f5f7; --panel: #ffffff; --ink: #1d2330; --muted: #6b7385; --line: #e3e6ec;
+    --accent: #1f5fd1; --accent-soft: #e8f0ff; --ok: #1f8a4c; --ok-soft: #e6f5ec; --warn: #b46a00; --warn-soft: #fff4e0;
+    --radius: 10px;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body { font: 13px/1.45 "Segoe UI", system-ui, -apple-system, sans-serif; color: var(--ink); background: var(--bg); display: flex; flex-direction: column; overflow: hidden; }
+  button { font: inherit; cursor: pointer; }
+  h2 { font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin: 0 0 8px; font-weight: 600; }
+
+  /* Top bar */
+  header { display: flex; align-items: center; gap: 18px; padding: 10px 18px; background: var(--panel); border-bottom: 1px solid var(--line); }
+  .brand { font-weight: 700; font-size: 15px; letter-spacing: -.01em; }
+  .brand span { color: var(--accent); }
+  .proj { display: flex; flex-direction: column; min-width: 0; }
+  .proj b { font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .proj small { color: var(--muted); }
+  .steps { display: flex; gap: 4px; margin-left: auto; }
+  .step { display: flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 999px; color: var(--muted); background: transparent; font-weight: 500; white-space: nowrap; }
+  .step i { width: 18px; height: 18px; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-size: 11px; background: var(--line); color: var(--muted); }
+  .step.done { color: var(--ok); } .step.done i { background: var(--ok); color: #fff; }
+  .step.now { color: var(--accent); background: var(--accent-soft); } .step.now i { background: var(--accent); color: #fff; }
+
+  /* Layout */
+  main { flex: 1; display: grid; grid-template-columns: 330px 1fr 410px; gap: 12px; padding: 12px; min-height: 0; }
+  .col { display: flex; flex-direction: column; gap: 12px; min-height: 0; overflow: auto; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px; }
+  .card.grow { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+
+  /* Files */
+  .drop { border: 2px dashed #c9cfdb; border-radius: 8px; padding: 18px 12px; text-align: center; color: var(--muted); transition: .15s; }
+  .drop.over { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+  .drop b { color: var(--ink); display: block; margin-bottom: 4px; }
+  .sp { display: flex; gap: 6px; margin-top: 10px; }
+  .sp input { flex: 1; min-width: 0; border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; font: inherit; }
+  .btn { border: 1px solid var(--line); background: #fff; border-radius: 6px; padding: 6px 10px; font-weight: 600; }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .btn.ok { background: var(--ok); border-color: var(--ok); color: #fff; }
+  .btn:disabled { opacity: .45; cursor: not-allowed; }
+  .btn.big { width: 100%; padding: 10px; font-size: 14px; }
+  .file { display: flex; align-items: center; gap: 8px; padding: 7px 0; border-bottom: 1px solid var(--line); }
+  .file:last-child { border-bottom: 0; }
+  .file .ic { width: 28px; height: 32px; border-radius: 4px; background: #e9eef8; color: var(--accent); font-size: 9px; font-weight: 700; display: grid; place-items: center; flex: none; }
+  .file div { min-width: 0; flex: 1; } .file b { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 600; }
+  .file small { color: var(--muted); }
+  .src { display: inline-block; font-size: 10px; padding: 1px 6px; border-radius: 4px; background: #eef7f2; color: var(--ok); font-weight: 600; margin-left: 4px; }
+
+  /* Discovery */
+  .log { font: 12px/1.6 ui-monospace, Consolas, monospace; color: var(--muted); }
+  .log div::before { content: "› "; color: var(--accent); }
+  .log div.done::before { content: "✓ "; color: var(--ok); }
+  .ref { display: grid; grid-template-columns: 18px 14px 1fr auto; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+  .ref:last-child { border-bottom: 0; }
+  .ref .sw { width: 14px; height: 14px; border-radius: 3px; }
+  .ref b { font-size: 13px; } .ref small { display: block; color: var(--muted); font-size: 11.5px; }
+  .ref .n { font-weight: 700; font-variant-numeric: tabular-nums; text-align: right; }
+  .ref .n small { font-weight: 400; }
+  .ref.off { opacity: .45; }
+  .ref input { width: 15px; height: 15px; accent-color: var(--accent); }
+  .div07 { display: flex; flex-direction: column; gap: 6px; }
+  .div07 div { padding: 7px 9px; background: #f7f8fa; border-radius: 6px; }
+  .div07 b { font-variant-numeric: tabular-nums; } .div07 small { color: var(--muted); display: block; }
+  .div07 .tie { font-size: 11px; color: var(--accent); }
+  .notes { margin: 0; padding-left: 16px; color: var(--muted); font-size: 12px; } .notes li { margin: 3px 0; }
+  .summary { background: var(--accent-soft); color: #173f8a; border-radius: 8px; padding: 10px 12px; font-size: 13px; margin-bottom: 10px; }
+  .summary b { color: #0f2e6b; }
+  .approved { background: var(--ok-soft); color: var(--ok); border-radius: 8px; padding: 9px 12px; font-weight: 600; }
+
+  /* Viewer */
+  .viewer { display: flex; flex-direction: column; min-height: 0; padding: 0; overflow: hidden; }
+  .vbar { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-bottom: 1px solid var(--line); }
+  .pages { display: flex; gap: 4px; overflow-x: auto; flex: 1; padding-bottom: 2px; }
+  .pages { padding-top: 7px; }
+  .pg { position: relative; flex: 1 0 34px; border: 1px solid var(--line); background: #fff; border-radius: 6px; padding: 3px 2px 2px; text-align: center; }
+  .pg b { display: block; font-size: 12px; } .pg small { color: var(--muted); font-size: 9px; }
+  .pg.cur { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
+  .pg.skip { opacity: .4; }
+  .pg .dots { display: flex; gap: 2px; justify-content: center; height: 5px; margin-top: 2px; }
+  .pg .dots i { width: 5px; height: 5px; border-radius: 50%; }
+  .pg .cnt { position: absolute; top: -6px; right: -6px; background: var(--ink); color: #fff; border-radius: 999px; font-size: 10px; min-width: 16px; height: 16px; display: grid; place-items: center; padding: 0 4px; font-weight: 700; }
+  .zoom { display: flex; gap: 4px; } .zoom .btn { padding: 4px 9px; }
+  .toggle { display: flex; align-items: center; gap: 5px; color: var(--muted); white-space: nowrap; }
+  .stage { position: relative; flex: 1; overflow: auto; background: #5c6270; }
+  .sheet { position: relative; margin: 14px auto; box-shadow: 0 2px 14px rgba(0,0,0,.35); background: #fff; }
+  .sheet canvas { display: block; }
+  .sheet svg { position: absolute; inset: 0; }
+  .loading { position: absolute; inset: 0; display: grid; place-items: center; color: #e8eaef; font-size: 14px; }
+  .empty { color: #d5d8e0; text-align: center; padding-top: 120px; font-size: 15px; }
+  .mask { fill: none; stroke-linecap: round; stroke-linejoin: round; mix-blend-mode: multiply; transition: opacity .2s; }
+  .mask.pulse { animation: pulse 1.1s ease-in-out 2; }
+  @keyframes pulse { 50% { opacity: .15; } }
+  .tagmark { fill: none; stroke-width: 5; }
+  .legendbar { display: flex; gap: 10px; padding: 7px 12px; border-top: 1px solid var(--line); flex-wrap: wrap; }
+  .legendbar span { display: flex; align-items: center; gap: 5px; font-weight: 600; }
+  .legendbar i { width: 22px; height: 9px; border-radius: 3px; opacity: .8; }
+
+  /* Results */
+  table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  th { text-align: right; font-size: 10.5px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; font-weight: 600; padding: 4px 4px; border-bottom: 1px solid var(--line); position: sticky; top: 0; background: #fff; }
+  th:first-child, td:first-child, th:nth-child(2), td:nth-child(2) { text-align: left; }
+  td { text-align: right; padding: 5px 4px; border-bottom: 1px solid #f0f1f4; }
+  tr.row { cursor: pointer; } tr.row:hover td { background: #f7f9fd; }
+  tr.row.x td { color: #aab0bd; text-decoration: line-through; }
+  tr.pghead td { background: #f7f8fa; font-weight: 600; color: var(--muted); font-size: 11.5px; text-align: left; }
+  .chip { display: inline-flex; align-items: center; gap: 5px; font-weight: 700; }
+  .chip i { width: 10px; height: 10px; border-radius: 3px; }
+  .basis { color: var(--muted); font-size: 11px; display: block; text-align: left; font-variant-numeric: normal; }
+  .tblwrap { overflow: auto; flex: 1; min-height: 120px; }
+  .totals td { font-weight: 700; border-bottom: 1px solid var(--line); }
+  .delta { font-size: 11px; font-weight: 600; } .delta.good { color: var(--ok); } .delta.bad { color: var(--warn); }
+  .placeholder { color: var(--muted); text-align: center; padding: 30px 10px; }
+  .progress { height: 6px; background: var(--line); border-radius: 999px; overflow: hidden; margin: 10px 0 6px; }
+  .progress div { height: 100%; background: var(--accent); width: 0; transition: width .25s; }
+  .tabs { display: flex; gap: 4px; margin-bottom: 8px; }
+  .tabs button { border: 0; background: transparent; padding: 4px 8px; border-radius: 6px; color: var(--muted); font-weight: 600; }
+  .tabs button.on { background: var(--accent-soft); color: var(--accent); }
+
+  /* Chat */
+  .versions { display: flex; gap: 4px; flex-wrap: wrap; margin-bottom: 8px; }
+  .ver { border: 1px solid var(--line); border-radius: 999px; padding: 2px 9px; font-weight: 600; background: #fff; color: var(--muted); }
+  .ver.cur { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+  .chat { display: flex; flex-direction: column; gap: 8px; overflow: auto; max-height: 210px; min-height: 60px; padding: 2px; }
+  .msg { padding: 8px 10px; border-radius: 10px; max-width: 92%; white-space: pre-line; }
+  .msg.me { align-self: flex-end; background: var(--accent); color: #fff; border-bottom-right-radius: 3px; }
+  .msg.ai { align-self: flex-start; background: #f1f3f6; border-bottom-left-radius: 3px; }
+  .msg.ai b { color: var(--accent); }
+  .composer { display: flex; gap: 6px; margin-top: 8px; }
+  .composer input { flex: 1; min-width: 0; border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; font: inherit; }
+  .sugg { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+  .sugg button { border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 2px 8px; font-size: 11.5px; color: var(--muted); }
+  .sugg button:hover { color: var(--accent); border-color: var(--accent); }
+
+  /* Modal */
+  .modal { position: fixed; inset: 0; background: rgba(20,25,35,.45); display: none; place-items: center; z-index: 10; }
+  .modal.on { display: grid; }
+  .modal .card { width: 640px; max-width: 94vw; max-height: 88vh; overflow: auto; padding: 22px; }
+  .modal h3 { margin: 0 0 4px; font-size: 18px; }
+  .stamp { display: inline-block; padding: 3px 9px; border-radius: 999px; background: var(--ok-soft); color: var(--ok); font-weight: 700; font-size: 11.5px; }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">Trochaine <span>Takeoff</span></div>
+  <div class="proj">
+    <b>26-088 · École Paul-Gérin-Lajoie-D'Outremont</b>
+    <small>Réfection chambre froide et réparation des fissures · CSSMB 027-240737</small>
+  </div>
+  <nav class="steps" id="steps"></nav>
+  <button class="btn" onclick="location.reload()" title="Start the demo over">↺ Restart demo</button>
+</header>
+
+<main>
+  <!-- LEFT: files + discovery + approval -->
+  <section class="col">
+    <div class="card">
+      <h2>1 · Files</h2>
+      <div id="filesEmpty">
+        <div class="drop" id="drop"><b>Drop the plans and the devis here</b>PDF · any size</div>
+        <div class="sp">
+          <input id="spUrl" placeholder="…or paste a SharePoint folder link">
+          <button class="btn" id="spBtn">Link</button>
+        </div>
+      </div>
+      <div id="filesList" class="hidden"></div>
+    </div>
+
+    <div class="card" id="discoCard">
+      <h2>2 · What Claude found</h2>
+      <div id="discoWait" class="placeholder">Waiting for files.</div>
+      <div id="discoLog" class="log hidden"></div>
+      <div id="disco" class="hidden">
+        <div class="summary" id="discoSummary"></div>
+        <h2 style="margin-top:4px">References · legend (p.2, A051)</h2>
+        <div id="refs"></div>
+        <h2 style="margin-top:14px">Devis · Division 07</h2>
+        <div class="div07" id="div07"></div>
+        <h2 style="margin-top:14px">Notes</h2>
+        <ul class="notes" id="notes"></ul>
+      </div>
+    </div>
+
+    <div class="card" id="approveCard">
+      <h2>3 · Approve</h2>
+      <div id="approveBox">
+        <p style="margin:0 0 10px;color:var(--muted)">Pick the references to calculate. Nothing is measured until someone approves.</p>
+        <button class="btn primary big" id="approveBtn" disabled>Approve &amp; calculate</button>
+      </div>
+      <div id="approvedBox" class="approved hidden"></div>
+    </div>
+  </section>
+
+  <!-- CENTER: plan viewer -->
+  <section class="card viewer">
+    <div class="vbar">
+      <div class="pages" id="pages"></div>
+      <label class="toggle"><input type="checkbox" id="showMasks" checked> Masks</label>
+      <div class="zoom"><button class="btn" id="zOut">−</button><button class="btn" id="zFit">Fit</button><button class="btn" id="zIn">+</button></div>
+    </div>
+    <div class="stage" id="stage"><div class="empty" id="stageEmpty">The plans will appear here.</div></div>
+    <div class="legendbar" id="legendbar"></div>
+  </section>
+
+  <!-- RIGHT: results + review -->
+  <section class="col">
+    <div class="card grow">
+      <h2>4 · Results <span id="verLabel" style="text-transform:none;letter-spacing:0"></span></h2>
+      <div class="tabs hidden" id="tabs">
+        <button class="on" data-t="page">By page</button>
+        <button data-t="ref">By reference</button>
+      </div>
+      <div id="resWait" class="placeholder">Results show after approval.</div>
+      <div id="calcBox" class="hidden">
+        <div class="progress"><div id="bar"></div></div>
+        <div class="log" id="calcLog"></div>
+      </div>
+      <div class="tblwrap hidden" id="tblwrap"><table id="tbl"></table></div>
+    </div>
+
+    <div class="card">
+      <h2>5 · Review</h2>
+      <div class="versions" id="versions"></div>
+      <div class="chat" id="chat"><div class="msg ai">Once results are in, tell me what to fix. For example: "you missed page 14", "exclude C1 on page 6", "use 3.0 m for F2".</div></div>
+      <div class="composer">
+        <input id="ask" placeholder="Ask for a correction…" disabled>
+        <button class="btn primary" id="send" disabled>Send</button>
+      </div>
+      <div class="sugg" id="sugg"></div>
+    </div>
+
+    <button class="btn ok big" id="lockBtn" disabled>6 · Lock &amp; create takeoff</button>
+  </section>
+</main>
+
+<div class="modal" id="modal"><div class="card" id="modalBody"></div></div>
+
+<script type="module">
+import * as pdfjs from 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.4.168/build/pdf.min.mjs';
+pdfjs.GlobalWorkerOptions.workerSrc = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.4.168/build/pdf.worker.min.mjs';
+
+const PLANS = '/projects/26-088-paul-gerin-lajoie/input/26-088_PLANS_Archi.pdf';
+
+// ---------- Project data (from projects/26-088-paul-gerin-lajoie/project.yaml) ----------
+const REFS = {
+  F2:  { color: '#33BF33', name: 'Fondation typ. 2', desc: 'Béton 305 mm + couche imperméable' },
+  F3:  { color: '#0099A6', name: 'Fondation typ. 3', desc: 'Béton 305 mm + vide d\'air 25 mm' },
+  C1:  { color: '#FF8C00', name: 'Mur C1', desc: 'Plâtre + blocs de terracotta' },
+  C1a: { color: '#8C40D9', name: 'Mur C1a', desc: 'Variante de C1' },
+  C2:  { color: '#E61A73', name: 'Cloison coupe-feu 1 h', desc: 'UL U419' },
+};
+const SHEETS = ['A000','A051','A101','A102','A501','A502','A503','A504','A505','A506','A510','A511','A520','A521','A600'];
+const DIV07 = [
+  { code: '07 13 52', title: 'Revêtements d\'étanchéité à membrane de bitume modifié', pages: 'p. 73–80', tie: 'F2, F3 (membrane)' },
+  { code: '07 84 00', title: 'Protection coupe-feu', pages: 'p. 81–91', tie: 'C2 (séparation 1 h)' },
+  { code: '07 92 00', title: 'Produits d\'étanchéité pour joints', pages: 'p. 92–99', tie: 'All references (joints)' },
+];
+// What discovery "sees": square tags + inferred walls. measured:false = logged only.
+const SEEN = [
+  { page: 6,  ref: 'F3', x: 1505, y: 1479, how: 'inferred' },
+  { page: 6,  ref: 'C1', x: 1521, y: 727 },
+  { page: 6,  ref: 'C2', x: 1304, y: 1013 },
+  { page: 9,  ref: 'C2', x: 1882, y: 653, skip: 'section view only' },
+  { page: 12, ref: 'F3', x: 1243, y: 1090, how: 'inferred' },
+  { page: 13, ref: 'F3', x: 1100, y: 1380, how: 'inferred' },
+  { page: 14, ref: 'F2', x: 1156, y: 989 },
+  { page: 14, ref: 'F2', x: 1389, y: 1136 },
+  { page: 14, ref: 'F3', x: 1355, y: 1136 },
+  { page: 14, ref: 'C1', x: 1347, y: 691 },
+  { page: 14, ref: 'C1', x: 1375, y: 911, dup: 'same wall as C1a' },
+  { page: 14, ref: 'C1a', x: 1328, y: 911 },
+  { page: 15, ref: 'C2', x: 492, y: 698, skip: 'detail view only' },
+];
+const NOTES = [
+  'Pages 6, 12, 13: foundation walls with no tag (note C6 + membrane line) → treated as <b>F3</b>, marked "inferred".',
+  'Page 14: a C1 tag and a C1a tag point at the same wall → counted once, as <b>C1a</b>.',
+  'Page 6: the red 1 h line runs along existing walls; only the shaft enclosure is <b>C2</b>.',
+  'C2 on p.9 (section) and p.15 (detail) → logged, not measured (no double count).',
+  'Scale 1:50 checked against plan dimensions ±4950 and ±13650.',
+];
+const FINDINGS = [
+  { id: 1, page: 6,  ref: 'F3', poly: [[1144,1097],[1144,1235],[1505,1235],[1505,1479],[1941,1479],[1941,1267]], h: 2.44, lb: 'Membrane line, scaled 1:50', hb: '8 ft (client convention)', client: 641.6, how: 'Inferred' },
+  { id: 2, page: 6,  ref: 'C1', poly: [[1482,758],[1620,758]], h: 2.23, lb: 'Scaled 1:50', hb: 'Room HSP 2230 (034-2b)', how: 'Tag' },
+  { id: 3, page: 6,  ref: 'C2', poly: [[1208,1078],[1208,1036],[1280,1036],[1280,1078]], L: 2.50, h: 2.99, lb: 'Plan dims 615+1270+615', hb: 'Room HSP 2990 (034c)', how: 'Tag' },
+  { id: 4, page: 12, ref: 'F3', poly: [[1155,753],[1169,753],[1169,920],[1243,920],[1243,1254],[1228,1254]], h: 3.80, lb: 'Membrane line, scaled 1:50', hb: 'Section 2/A511', client: 539.48, how: 'Inferred' },
+  { id: 5, page: 13, ref: 'F3', poly: [[881.6,1360.9],[1323.4,1397.1]], h: 2.33, lb: 'Plan dim ±8000', hb: 'Section 8/A520', client: 218.24, how: 'Inferred' },
+  { id: 6, page: 14, ref: 'F2', poly: [[1108,648],[1108,1192],[1894,1192]], L: 23.21, h: 2.44, lb: '9.56 scaled + dim ±13650', hb: '8 ft (client convention)', client: 623.39, how: 'Tag' },
+  { id: 7, page: 14, ref: 'F3', poly: [[1119,1180],[1894,1180]], L: 13.65, h: 2.44, lb: 'Plan dim ±13650', hb: '8 ft (client convention)', client: 366.05, how: 'Tag' },
+  { id: 8, page: 14, ref: 'C1', poly: [[1119,729],[1400,729]], L: 4.95, h: 2.50, lb: 'Plan dim ±4950', hb: 'HSP ±2500', how: 'Tag' },
+  { id: 9, page: 14, ref: 'C1a', poly: [[1119,866],[1400,866]], L: 4.95, h: 2.50, lb: 'Plan dim ±4950', hb: 'HSP ±2500', how: 'Tag (C1 tag on same wall)' },
+];
+const PT_TO_M = 25.4 / 72 / 1000 * 50;   // 1:50
+const FT2 = 10.7639;
+const polyLen = p => p.slice(1).reduce((s, q, i) => s + Math.hypot(q[0] - p[i][0], q[1] - p[i][1]), 0) * PT_TO_M;
+
+// ---------- State ----------
+const S = {
+  stage: 0,            // 0 files, 1 discovery, 2 approve, 3 calc, 4 review, 5 locked
+  selected: new Set(Object.keys(REFS)),
+  page: 14, zoom: null,
+  versions: [],        // each: { n, note, rows: [{...finding, L, h, x:false}] }
+  cur: -1, tab: 'page', pulse: null,
+};
+const $ = id => document.getElementById(id);
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const fmt = (n, d = 1) => n.toLocaleString('fr-CA', { minimumFractionDigits: d, maximumFractionDigits: d });
+
+// ---------- Steps ----------
+const STEPS = ['Files', 'Discovery', 'Approve', 'Calculate', 'Review', 'Takeoff'];
+function drawSteps() {
+  $('steps').innerHTML = STEPS.map((s, i) =>
+    `<div class="step ${i < S.stage ? 'done' : i === S.stage ? 'now' : ''}"><i>${i < S.stage ? '✓' : i + 1}</i>${s}</div>`).join('');
+}
+
+// ---------- 1 · Files ----------
+const drop = $('drop');
+['dragenter', 'dragover'].forEach(e => drop.addEventListener(e, ev => { ev.preventDefault(); drop.classList.add('over'); }));
+['dragleave', 'drop'].forEach(e => drop.addEventListener(e, ev => { ev.preventDefault(); drop.classList.remove('over'); }));
+drop.addEventListener('drop', () => loadFiles('Upload'));
+drop.addEventListener('click', () => loadFiles('Upload'));
+$('spBtn').addEventListener('click', () => loadFiles('SharePoint'));
+
+async function loadFiles(src) {
+  if (S.stage > 0) return;
+  $('filesEmpty').classList.add('hidden');
+  const list = $('filesList'); list.classList.remove('hidden');
+  list.innerHTML = [
+    ['26-088_PLANS_Archi.pdf', '15 pages · 47.8 MB · plans'],
+    ['26-088_DEVIS_Archi.pdf', '147 pages · 8.3 MB · devis'],
+  ].map(([n, m]) => `<div class="file"><div class="ic">PDF</div><div><b>${n}</b><small>${m}</small></div><span class="src">${src}</span></div>`).join('');
+  S.stage = 1; drawSteps();
+  openPlans();
+  runDiscovery();
+}
+
+// ---------- 2 · Discovery ----------
+async function runDiscovery() {
+  $('discoWait').classList.add('hidden');
+  const log = $('discoLog'); log.classList.remove('hidden'); log.innerHTML = '';
+  const lines = [
+    'Reading the legend sheet (p.2, A051)…',
+    'Found 5 wall references: F2, F3, C1, C1a, C2',
+    'Reading the devis: Division 07 (07 13 52, 07 84 00, 07 92 00)',
+    'Scanning 15 plan pages for square tags…',
+    'Looking for untagged foundation walls (note C6 + membrane line)…',
+    'Separating plan views from sections and details…',
+  ];
+  for (const l of lines) {
+    const d = document.createElement('div'); d.textContent = l; log.appendChild(d);
+    await sleep(520); d.classList.add('done');
+  }
+  await sleep(300);
+  log.classList.add('hidden');
+  $('disco').classList.remove('hidden');
+  drawDiscovery();
+  S.stage = 2; drawSteps();
+  $('approveBtn').disabled = false;
+  drawPages(); renderPage();
+}
+
+function seenFor(ref) { return SEEN.filter(s => s.ref === ref); }
+function drawDiscovery() {
+  const measured = SEEN.filter(s => !s.skip && !s.dup && S.selected.has(s.ref));
+  const pages = [...new Set(measured.map(s => s.page))].sort((a, b) => a - b);
+  $('discoSummary').innerHTML = `I'll process <b>${S.selected.size} references</b> across <b>${pages.length} pages</b> (${pages.map(p => 'p.' + p).join(', ')}). <b>${measured.length}</b> walls to measure, <b>${SEEN.length - measured.length}</b> logged only.`;
+  $('refs').innerHTML = Object.entries(REFS).map(([k, r]) => {
+    const s = seenFor(k);
+    const pg = [...new Set(s.map(x => x.page))].map(p => 'p.' + p).join(' ');
+    const locked = S.stage > 2;
+    return `<label class="ref ${S.selected.has(k) ? '' : 'off'}">
+      <input type="checkbox" data-ref="${k}" ${S.selected.has(k) ? 'checked' : ''} ${locked ? 'disabled' : ''}>
+      <span class="sw" style="background:${r.color}"></span>
+      <span><b>${k}</b> · ${r.name}<small>${r.desc} · ${pg}</small></span>
+      <span class="n">${s.length}<small> found</small></span></label>`;
+  }).join('');
+  $('refs').querySelectorAll('input').forEach(cb => cb.addEventListener('change', () => {
+    cb.checked ? S.selected.add(cb.dataset.ref) : S.selected.delete(cb.dataset.ref);
+    $('approveBtn').disabled = S.selected.size === 0;
+    drawDiscovery(); drawPages(); renderOverlay();
+  }));
+  $('div07').innerHTML = DIV07.map(d => `<div><b>${d.code}</b> · ${d.title}<small>${d.pages}</small><span class="tie">→ ${d.tie}</span></div>`).join('');
+  $('notes').innerHTML = NOTES.map(n => `<li>${n}</li>`).join('');
+}
+
+// ---------- 3 · Approve → 4 · Calculate ----------
+$('approveBtn').addEventListener('click', async () => {
+  S.stage = 3; drawSteps(); drawDiscovery();
+  $('approveBox').classList.add('hidden');
+  const ab = $('approvedBox'); ab.classList.remove('hidden');
+  ab.textContent = `✓ Approved by Phil · ${[...S.selected].join(', ')} · ${new Date().toLocaleTimeString('fr-CA', { hour: '2-digit', minute: '2-digit' })}`;
+  $('resWait').classList.add('hidden'); $('calcBox').classList.remove('hidden');
+  const log = $('calcLog'); log.innerHTML = '';
+  const todo = FINDINGS.filter(f => S.selected.has(f.ref));
+  const pages = [...new Set(todo.map(f => f.page))];
+  for (let i = 0; i < pages.length; i++) {
+    const p = pages[i];
+    const d = document.createElement('div');
+    d.textContent = `Page ${p} (${SHEETS[p - 1]}): measuring ${todo.filter(f => f.page === p).map(f => f.ref).join(', ')}`;
+    log.appendChild(d);
+    S.page = p; drawPages(); renderPage();
+    await sleep(700); d.classList.add('done');
+    $('bar').style.width = ((i + 1) / pages.length * 100) + '%';
+  }
+  await sleep(300);
+  newVersion('First calculation', todo.map(f => ({ ...f, L: f.L ?? polyLen(f.poly), x: false })));
+  $('calcBox').classList.add('hidden');
+  S.stage = 4; drawSteps();
+  $('ask').disabled = $('send').disabled = false; $('lockBtn').disabled = false;
+  $('tabs').classList.remove('hidden');
+  drawSugg();
+  say('ai', `Done: <b>${fmt(total(cur().rows))} m²</b> across ${pages.length} pages. Masks are on the plans. Click any row to jump to it.`);
+});
+
+// ---------- Versions / results ----------
+const cur = () => S.versions[S.cur];
+const total = rows => rows.filter(r => !r.x).reduce((s, r) => s + r.L * r.h, 0);
+function newVersion(note, rows) {
+  S.versions.push({ n: S.versions.length + 1, note, rows });
+  S.cur = S.versions.length - 1;
+  drawVersions(); drawTable(); drawPages(); renderOverlay();
+}
+function drawVersions() {
+  $('versions').innerHTML = S.versions.map((v, i) =>
+    `<button class="ver ${i === S.cur ? 'cur' : ''}" data-i="${i}" title="${v.note}">v${v.n}</button>`).join('');
+  $('versions').querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
+    S.cur = +b.dataset.i; drawVersions(); drawTable(); renderOverlay();
+  }));
+  $('verLabel').textContent = S.cur >= 0 ? `· v${cur().n} — ${cur().note}` : '';
+}
+document.querySelectorAll('#tabs button').forEach(b => b.addEventListener('click', () => {
+  S.tab = b.dataset.t; document.querySelectorAll('#tabs button').forEach(x => x.classList.toggle('on', x === b)); drawTable();
+}));
+const chip = k => `<span class="chip"><i style="background:${REFS[k].color}"></i>${k}</span>`;
+function drawTable() {
+  if (S.cur < 0) return;
+  $('tblwrap').classList.remove('hidden');
+  const rows = cur().rows;
+  let h = '';
+  if (S.tab === 'page') {
+    h = '<tr><th>Ref</th><th>Basis</th><th>L (m)</th><th>H (m)</th><th>m²</th></tr>';
+    for (const p of [...new Set(rows.map(r => r.page))]) {
+      h += `<tr class="pghead"><td colspan="5">Page ${p} · ${SHEETS[p - 1]}</td></tr>`;
+      for (const r of rows.filter(r => r.page === p))
+        h += `<tr class="row ${r.x ? 'x' : ''}" data-id="${r.id}"><td>${chip(r.ref)}</td><td><span class="basis">${r.lb}<br>${r.hb}${r.how.startsWith('Inferred') ? ' · <i>inferred</i>' : ''}</span></td><td>${fmt(r.L, 2)}</td><td>${fmt(r.h, 2)}</td><td><b>${fmt(r.L * r.h)}</b></td></tr>`;
+    }
+  } else {
+    h = '<tr><th>Ref</th><th>Pages</th><th>m²</th><th>ft²</th><th>vs client</th></tr>';
+    for (const k of Object.keys(REFS)) {
+      const rr = rows.filter(r => r.ref === k && !r.x); if (!rr.length) continue;
+      const m2 = total(rr); const cl = rr.filter(r => r.client);
+      let d = '';
+      if (cl.length) { const ours = cl.reduce((s, r) => s + r.L * r.h * FT2, 0), theirs = cl.reduce((s, r) => s + r.client, 0); const pct = (ours - theirs) / theirs * 100; d = `<span class="delta ${Math.abs(pct) <= 5 ? 'good' : 'bad'}">${pct > 0 ? '+' : ''}${fmt(pct)} %</span>`; }
+      h += `<tr class="row" data-ref="${k}"><td>${chip(k)}</td><td><span class="basis">${[...new Set(rr.map(r => 'p.' + r.page))].join(' ')}</span></td><td><b>${fmt(m2)}</b></td><td>${fmt(m2 * FT2, 0)}</td><td>${d || '<span class="basis">—</span>'}</td></tr>`;
+    }
+  }
+  const t = total(rows);
+  h += `<tr class="totals"><td colspan="${S.tab === 'page' ? 4 : 2}">Total</td><td>${fmt(t)} m²</td>${S.tab === 'ref' ? `<td>${fmt(t * FT2, 0)}</td><td></td>` : ''}</tr>`;
+  $('tbl').innerHTML = h;
+  $('tbl').querySelectorAll('tr.row').forEach(tr => tr.addEventListener('click', () => {
+    const r = tr.dataset.id ? rows.find(x => x.id === +tr.dataset.id) : rows.find(x => x.ref === tr.dataset.ref && !x.x);
+    if (!r) return;
+    S.pulse = tr.dataset.id ? r.id : null;
+    if (S.page !== r.page) { S.page = r.page; drawPages(); renderPage(); } else renderOverlay();
+  }));
+}
+
+// ---------- 5 · Review chat ----------
+function say(who, html) {
+  const d = document.createElement('div'); d.className = 'msg ' + who; d.innerHTML = html;
+  $('chat').appendChild(d); $('chat').scrollTop = 1e6;
+}
+function drawSugg() {
+  const s = ['Exclude C1 on page 6', 'Use 3.0 m for F2', 'You missed page 13', 'Include C1 on page 6 again'];
+  $('sugg').innerHTML = s.map(x => `<button>${x}</button>`).join('');
+  $('sugg').querySelectorAll('button').forEach(b => b.addEventListener('click', () => { $('ask').value = b.textContent; send(); }));
+}
+$('send').addEventListener('click', send);
+$('ask').addEventListener('keydown', e => { if (e.key === 'Enter') send(); });
+async function send() {
+  const q = $('ask').value.trim(); if (!q || S.stage !== 4) return;
+  $('ask').value = ''; say('me', q);
+  const thinking = document.createElement('div'); thinking.className = 'msg ai'; thinking.textContent = '…'; $('chat').appendChild(thinking);
+  await sleep(700); thinking.remove();
+
+  const t = q.toLowerCase();
+  const ref = (q.match(/\b(C1a|F2|F3|C1|C2)\b/i) || [])[1];
+  const refK = ref && Object.keys(REFS).find(k => k.toLowerCase() === ref.toLowerCase());
+  const page = +((t.match(/(?:page|p\.?)\s*(\d+)/) || [])[1] || 0);
+  const num = (t.match(/(\d+[.,]\d+|\d+)\s*m\b/) || [])[1];
+  const rows = cur().rows.map(r => ({ ...r }));
+  const match = r => (!refK || r.ref === refK) && (!page || r.page === page);
+
+  if (/exclu|remove|retir|enl[eè]v|not include|shouldn|ne doit/.test(t) && (refK || page)) {
+    const hit = rows.filter(r => match(r) && !r.x);
+    if (!hit.length) return say('ai', `I don't have ${refK || ''} ${page ? 'on page ' + page : ''} in the current results.`);
+    hit.forEach(r => r.x = true);
+    newVersion(`Excluded ${refK || ''}${page ? ' p.' + page : ''}`.trim(), rows);
+    return say('ai', `Excluded ${hit.map(r => `${r.ref} p.${r.page}`).join(', ')} (−${fmt(hit.reduce((s, r) => s + r.L * r.h, 0))} m²). New total <b>${fmt(total(rows))} m²</b> → <b>v${cur().n}</b>.`);
+  }
+  if (num && /height|hauteur|use|utilise|mettre/.test(t) && (refK || page)) {
+    const h = parseFloat(num.replace(',', '.'));
+    const hit = rows.filter(r => match(r) && !r.x);
+    if (!hit.length) return say('ai', `Nothing to change for ${refK || ''} ${page ? 'page ' + page : ''}.`);
+    hit.forEach(r => { r.h = h; r.hb = `${fmt(h, 2)} m (requested in review)`; });
+    newVersion(`Height ${fmt(h, 2)} m for ${refK || 'p.' + page}`, rows);
+    return say('ai', `Set height to ${fmt(h, 2)} m on ${hit.length} wall(s). New total <b>${fmt(total(rows))} m²</b> → <b>v${cur().n}</b>.`);
+  }
+  if (/missed|add|include|ajout|oubli|inclu/.test(t) && page) {
+    const back = rows.filter(r => match(r) && r.x);
+    if (back.length) {
+      back.forEach(r => r.x = false);
+      newVersion(`Re-included p.${page}`, rows);
+      return say('ai', `Put back ${back.map(r => `${r.ref} p.${r.page}`).join(', ')}. Total <b>${fmt(total(rows))} m²</b> → <b>v${cur().n}</b>.`);
+    }
+    S.page = page; drawPages(); renderPage();
+    const logged = SEEN.filter(s => s.page === page && (s.skip || s.dup));
+    return say('ai', `I re-read page ${page} (${SHEETS[page - 1] || '?'}). ${rows.some(r => r.page === page) ? 'Everything I found there is already counted.' : 'No square tags for the selected references.'}${logged.length ? ' Logged only: ' + logged.map(s => `${s.ref} (${s.skip || s.dup})`).join(', ') + '.' : ''}\nIf a wall is missing, tell me which reference and where, and I'll add it.`);
+  }
+  say('ai', 'In the real system, Claude would read this request, re-check the plans and propose a new version. This mockup understands: exclude …, use X m for …, you missed page N.');
+}
+
+// ---------- 6 · Lock & takeoff ----------
+$('lockBtn').addEventListener('click', () => {
+  S.stage = 5; drawSteps();
+  $('ask').disabled = $('send').disabled = $('lockBtn').disabled = true;
+  $('lockBtn').textContent = `✓ Locked · v${cur().n}`;
+  const rows = cur().rows.filter(r => !r.x);
+  const byRef = Object.keys(REFS).map(k => [k, rows.filter(r => r.ref === k)]).filter(([, r]) => r.length);
+  $('modalBody').innerHTML = `
+    <span class="stamp">Locked · v${cur().n}</span>
+    <h3 style="margin-top:10px">Takeoff · 26-088 École Paul-Gérin-Lajoie</h3>
+    <p style="color:var(--muted);margin:0 0 14px">Approved by Phil · ${new Date().toLocaleDateString('fr-CA')} · ${S.versions.length} version(s), ${rows.length} walls</p>
+    <table>
+      <tr><th>Ref</th><th>Assembly</th><th>m²</th><th>ft²</th><th>Devis</th></tr>
+      ${byRef.map(([k, r]) => `<tr><td>${chip(k)}</td><td style="text-align:left">${REFS[k].name}<span class="basis">${REFS[k].desc}</span></td><td><b>${fmt(total(r))}</b></td><td>${fmt(total(r) * FT2, 0)}</td><td><span class="basis">${k.startsWith('F') ? '07 13 52, 07 92 00' : k === 'C2' ? '07 84 00, 07 92 00' : '07 92 00'}</span></td></tr>`).join('')}
+      <tr class="totals"><td colspan="2">Total</td><td>${fmt(total(rows))} m²</td><td>${fmt(total(rows) * FT2, 0)} ft²</td><td></td></tr>
+    </table>
+    <div style="margin-top:14px;padding:10px 12px;background:var(--warn-soft);color:var(--warn);border-radius:8px">Next phase: materials per assembly (A051 + devis) → quantities → pricing.</div>
+    <div style="display:flex;gap:8px;margin-top:16px;justify-content:flex-end">
+      <button class="btn">Download masked PDF</button><button class="btn">Download Excel</button><button class="btn primary" id="closeModal">Close</button>
+    </div>`;
+  $('modal').classList.add('on');
+  $('closeModal').addEventListener('click', () => $('modal').classList.remove('on'));
+});
+
+// ---------- Viewer ----------
+let doc = null, renderTask = null, pageCache = {};
+async function openPlans() {
+  $('stageEmpty').textContent = 'Opening plans…';
+  doc = await pdfjs.getDocument(PLANS).promise;
+  $('stageEmpty').remove();
+  drawPages(); renderPage();
+}
+function pageInfo(p) {
+  const findings = S.cur >= 0 ? cur().rows.filter(r => r.page === p && !r.x) : [];
+  const seen = SEEN.filter(s => s.page === p && S.selected.has(s.ref));
+  return { findings, seen };
+}
+function drawPages() {
+  if (S.stage < 1) return;
+  $('pages').innerHTML = SHEETS.map((sh, i) => {
+    const p = i + 1, { findings, seen } = pageInfo(p);
+    const refs = [...new Set((S.cur >= 0 ? findings : seen).map(x => x.ref))];
+    const n = S.cur >= 0 ? findings.length : (S.stage >= 2 ? seen.length : 0);
+    return `<button class="pg ${p === S.page ? 'cur' : ''} ${n ? '' : 'skip'}" data-p="${p}">
+      ${n ? `<span class="cnt">${n}</span>` : ''}<b>${p}</b><small>${sh}</small>
+      <span class="dots">${refs.map(r => `<i style="background:${REFS[r].color}"></i>`).join('')}</span></button>`;
+  }).join('');
+  $('pages').querySelectorAll('.pg').forEach(b => b.addEventListener('click', () => { S.page = +b.dataset.p; S.pulse = null; drawPages(); renderPage(); }));
+  $('legendbar').innerHTML = Object.entries(REFS).filter(([k]) => S.selected.has(k))
+    .map(([k, r]) => `<span><i style="background:${r.color}"></i>${k}</span>`).join('') +
+    `<span style="color:var(--muted);font-weight:400;margin-left:auto">${S.cur >= 0 ? 'Masks: measured walls' : 'Circles: references found'}</span>`;
+}
+async function renderPage() {
+  if (!doc) return;
+  const stage = $('stage');
+  let sheet = stage.querySelector('.sheet');
+  if (!sheet) { sheet = document.createElement('div'); sheet.className = 'sheet'; sheet.innerHTML = '<canvas></canvas><svg></svg><div class="loading">Rendering…</div>'; stage.appendChild(sheet); }
+  const page = await doc.getPage(S.page);
+  const base = page.getViewport({ scale: 1 });
+  const fit = (stage.clientWidth - 28) / base.width;
+  const scale = S.zoom ?? fit;
+  const vp = page.getViewport({ scale: scale * devicePixelRatio });
+  const canvas = sheet.querySelector('canvas');
+  sheet.style.width = (base.width * scale) + 'px'; sheet.style.height = (base.height * scale) + 'px';
+  sheet.querySelector('.loading').classList.remove('hidden');
+  if (renderTask) renderTask.cancel();
+  canvas.width = vp.width; canvas.height = vp.height;
+  canvas.style.width = sheet.style.width; canvas.style.height = sheet.style.height;
+  renderTask = page.render({ canvasContext: canvas.getContext('2d'), viewport: vp });
+  renderOverlay(base);
+  try { await renderTask.promise; sheet.querySelector('.loading').classList.add('hidden'); } catch (e) { /* cancelled */ }
+}
+function renderOverlay(base) {
+  const svg = document.querySelector('.sheet svg'); if (!svg) return;
+  svg.setAttribute('viewBox', '0 0 2384 1686');
+  if (!$('showMasks').checked) { svg.innerHTML = ''; return; }
+  const { findings, seen } = pageInfo(S.page);
+  let h = '';
+  if (S.cur >= 0) {
+    for (const f of findings) {
+      const pts = f.poly.map(p => p.join(',')).join(' ');
+      h += `<polyline class="mask ${S.pulse === f.id ? 'pulse' : ''}" points="${pts}" stroke="${REFS[f.ref].color}" stroke-width="26" opacity=".55"/>`;
+      const [x, y] = f.poly[Math.floor(f.poly.length / 2)];
+      h += `<g transform="translate(${x},${y - 30})"><rect x="-34" y="-17" width="${f.ref.length * 17 + 30}" height="30" rx="6" fill="${REFS[f.ref].color}"/><text x="-26" y="5" font-size="20" font-weight="700" fill="#fff" font-family="Segoe UI, sans-serif">${f.ref} · ${fmt(f.L * f.h)} m²</text></g>`;
+    }
+  } else if (S.stage >= 2) {
+    for (const s of seen) {
+      const c = REFS[s.ref].color;
+      h += `<circle class="tagmark" cx="${s.x}" cy="${s.y}" r="${s.how ? 46 : 30}" stroke="${c}" ${s.skip || s.dup ? 'stroke-dasharray="8 6"' : ''}/>`;
+      if (s.how) h += `<text x="${s.x + 52}" y="${s.y + 6}" font-size="20" font-weight="700" fill="${c}" font-family="Segoe UI, sans-serif">${s.ref}?</text>`;
+    }
+  }
+  svg.innerHTML = h;
+}
+$('showMasks').addEventListener('change', () => renderOverlay());
+$('zIn').addEventListener('click', () => { S.zoom = (S.zoom ?? currentFit()) * 1.35; renderPage(); });
+$('zOut').addEventListener('click', () => { S.zoom = (S.zoom ?? currentFit()) / 1.35; renderPage(); });
+$('zFit').addEventListener('click', () => { S.zoom = null; renderPage(); });
+const currentFit = () => ($('stage').clientWidth - 28) / 2384;
+addEventListener('resize', () => { if (S.zoom == null) renderPage(); });
+
+drawSteps();
+</script>
+</body>
+</html>
